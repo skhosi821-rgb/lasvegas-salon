@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
@@ -26,6 +27,8 @@ label{display:block;font-weight:bold;margin-top:5px}
 .price b{color:#000}
 .line{height:4px;background:#c9a227;margin:0 15px 25px 15px}
 .staffText{text-align:center;color:#aaa;font-size:12px;padding:20px}
+.bookRow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #ddd}
+.removeBtn{background:#cc0000;color:#fff;width:auto;padding:8px 14px;margin-top:0;font-size:14px;border-radius:6px}
 </style>
 </head>
 <body>
@@ -120,6 +123,11 @@ label{display:block;font-weight:bold;margin-top:5px}
 
 <button class="gold" onclick="book()">BOOK NOW</button>
 <div id="bookMsg"></div>
+
+<label style="margin-top:25px">Cancel Your Booking</label>
+<input id="cancelName" placeholder="Type your name to cancel">
+<button onclick="cancelBooking()">REMOVE MY BOOKING</button>
+<div id="cancelMsg"></div>
 </div>
 
 <p class="staffText" onclick="openStaff()">Staff Only</p>
@@ -143,14 +151,25 @@ function book(){
  localStorage.setItem('lv_book',JSON.stringify(bookings));
  document.getElementById('bookMsg').innerHTML='<b>Done, '+n+'!</b> You are booked for '+day+' at '+t+' - '+s;
 }
+function cancelBooking(){
+ let n=document.getElementById('cancelName').value;
+ if(!n) return alert('Type your name to cancel');
+ let found = bookings.findIndex(b=>b.name.toLowerCase()==n.toLowerCase());
+ if(found==-1){ document.getElementById('cancelMsg').innerHTML='No booking found for '+n; return; }
+ bookings.splice(found,1);
+ localStorage.setItem('lv_book',JSON.stringify(bookings));
+ document.getElementById('cancelMsg').innerHTML='<b>Done.</b> Booking for '+n+' removed.';
+}
 function openStaff(){document.getElementById('staffArea').style.display='block'}
 function showOwner(){
  if(document.getElementById('pin').value!="1234") return alert('Wrong PIN');
- let h="<h3>Bookings</h3>"; bookings.forEach(b=>{h+="<p>"+b.day+" "+b.time+" - <b>"+b.name+"</b> - "+b.service+"</p>"});
- h+='<button onclick="bookings.shift();localStorage.setItem(\'lv_book\',JSON.stringify(bookings));showOwner()">Person Done</button>';
+ let h="<h3>Bookings</h3>";
+ if(bookings.length==0) h+="<p>No bookings yet.</p>";
+ bookings.forEach((b,i)=>{h+='<div class="bookRow"><span>'+b.day+' '+b.time+' - <b>'+b.name+'</b> - '+b.service+'</span><button class="removeBtn" onclick="removeOne('+i+')">REMOVE</button></div>'});
  h+='<button onclick="bookings=[];localStorage.setItem(\'lv_book\',JSON.stringify(bookings));showOwner()">Clear All</button>';
  document.getElementById('ownerList').innerHTML=h;
 }
+function removeOne(i){ bookings.splice(i,1); localStorage.setItem('lv_book',JSON.stringify(bookings)); showOwner(); }
 </script>
 </body>
 </html>
